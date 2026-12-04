@@ -77,4 +77,6 @@ document.querySelectorAll(".card").forEach(b=>b.addEventListener("click",()=>{se
 $("helpBtn").onclick=()=>{let s=$("description").value.toLowerCase();if(!selected){if(/преслед|сталкинг|аңд|қудал/.test(s))selected="stalking";else if(/буллинг|травл|кибер|қорлау/.test(s))selected="bullying";else if(/землетр|наводн|сел|ополз|су тас|жер сіл/.test(s))selected="disaster";else if(/инвалид|коляс|незряч|слабовид|мүгедек/.test(s))selected="accessibility";}document.querySelectorAll(".card").forEach(x=>x.classList.toggle("active",x.dataset.category===selected));showResult()};
 $("clearBtn").onclick=()=>{$("description").value="";$("result").style.display="none";selected=null;document.querySelectorAll(".card").forEach(x=>x.classList.remove("active"))};
 $("language").onchange=e=>setLang(e.target.value);$("largeBtn").onclick=()=>document.body.classList.toggle("large");$("contrastBtn").onclick=()=>document.body.classList.toggle("contrast");setLang("ru");
-</script></body></html>
+$("language").addEventListener("change", e => setLang(e.target.value));
+
+setLang("ru");</script></body></html>
