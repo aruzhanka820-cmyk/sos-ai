@@ -28,7 +28,50 @@ tips:{stalking:["Мүмкін болса, адамдар көп және қау�
 };
 let selected=null,lang="ru";const $=id=>document.getElementById(id);
 function setLang(l){lang=l;document.documentElement.lang=l;let c=T[l];["heroTitle","heroText","chooseTitle","chooseSub","describeTitle","describeSub","labelText","helpBtn","clearBtn","emTitle","emText","callText","footerText","prototypeNote"].forEach(k=>$(k).textContent=c[k]);$("notice").textContent=c.notice;$("description").placeholder=c.placeholder;document.querySelectorAll("[data-ru]").forEach(e=>e.textContent=e.dataset[l]);if($("result").style.display==="block")showResult();}
-function showResult(){let c=T[lang];if(!selected){$("result").style.display="block";$("result").textContent=c.empty;return;}let title=document.querySelector(`[data-category="${selected}"] h3`).textContent;$("result").style.display="block";$("result").innerHTML=`<h3>${title}</h3><b>${lang==="ru"?"Возможные следующие шаги:":"Ұсынылатын келесі қадамдар:"}</b><ul>${c.tips[selected].map(s=>`<li>${s}</li>`).join("")}</ul>`;}
+
+async function showResult() {
+  const description = $("description").value.trim();
+  const result = $("result");
+
+  if (!description) {
+    result.style.display = "block";
+    result.textContent = "Сначала опишите вашу ситуацию.";
+    return;
+  }
+
+  result.style.display = "block";
+  result.textContent = "Подготавливаем рекомендации...";
+
+  try {
+    const response = await fetch(
+      "https://sos-ai-api.aruzhanka820.workers.dev/",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          description: description,
+          category: selected || "Определи самостоятельно"
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || data.error) {
+      throw new Error(data.details || data.error);
+    }
+
+    result.textContent = data.answer;
+
+  } catch (error) {
+    console.error(error);
+    result.textContent =
+      "Не удалось получить рекомендации. Попробуйте ещё раз.";
+  }
+}
+
 document.querySelectorAll(".card").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.category;document.querySelectorAll(".card").forEach(x=>x.classList.toggle("active",x===b));showResult()}));
 $("helpBtn").onclick=()=>{let s=$("description").value.toLowerCase();if(!selected){if(/преслед|сталкинг|аңд|қудал/.test(s))selected="stalking";else if(/буллинг|травл|кибер|қорлау/.test(s))selected="bullying";else if(/землетр|наводн|сел|ополз|су тас|жер сіл/.test(s))selected="disaster";else if(/инвалид|коляс|незряч|слабовид|мүгедек/.test(s))selected="accessibility";}document.querySelectorAll(".card").forEach(x=>x.classList.toggle("active",x.dataset.category===selected));showResult()};
 $("clearBtn").onclick=()=>{$("description").value="";$("result").style.display="none";selected=null;document.querySelectorAll(".card").forEach(x=>x.classList.remove("active"))};
